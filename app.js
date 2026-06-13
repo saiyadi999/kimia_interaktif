@@ -1,3 +1,21 @@
+// Fungsi Memuat Logo yang Tersimpan Saat Aplikasi Dibuka
+window.onload = function() {
+    const logoTersimpan = localStorage.getItem("customLogoKimia");
+    if (logoTersimpan) {
+        document.getElementById("app-logo").src = logoTersimpan;
+    }
+};
+
+// Fungsi Mengganti Logo Menggunakan URL Link Gambar
+function ubahLogoUrl() {
+    const urlBaru = prompt("Masukkan Link/URL Gambar Logo Baru:\n(Contoh: https://nama-situs.com)");
+    if (urlBaru && urlBaru.trim() !== "") {
+        document.getElementById("app-logo").src = urlBaru;
+        localStorage.setItem("customLogoKimia", urlBaru); // Simpan di memori HP/Laptop
+        alert("Logo berhasil diperbarui!");
+    }
+}
+
 // Bank Soal Kuis Pilihan Ganda (Materi A, B, C)
 const bankSoal = [
     {
@@ -22,11 +40,9 @@ const bankSoal = [
     }
 ];
 
-// Status kuis aktif untuk memantau siswa
 let kuisSedangBerjalan = false;
 let soalAktif = null;
 
-// Database Kata Kunci Tanya Jawab Biasa
 const aiDatabase = [
     {
         keywords: ["apa itu kimia", "kajian", "ilmu kimia", "pengertian"],
@@ -42,7 +58,6 @@ const aiDatabase = [
     }
 ];
 
-// Fungsi Mengirim Pesan Chat
 function sendMessage() {
     const inputEl = document.getElementById("user-input");
     const chatBox = document.getElementById("chat-box");
@@ -50,12 +65,10 @@ function sendMessage() {
 
     if (userText === "") return;
 
-    // Tampilkan pesan siswa
     chatBox.innerHTML += `<div class="msg user-msg">${userText}</div>`;
     inputEl.value = "";
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // Proses berpikir AI
     setTimeout(() => {
         const botReply = generateAIResponse(userText);
         chatBox.innerHTML += `<div class="msg bot-msg">${botReply}</div>`;
@@ -63,14 +76,12 @@ function sendMessage() {
     }, 500);
 }
 
-// Logika Pemrosesan AI Interaktif
 function generateAIResponse(query) {
     const cleanQuery = query.toLowerCase().trim();
 
-    // 1. Jika kuis sedang berjalan, periksa jawaban siswa (A, B, C, atau D)
     if (kuisSedangBerjalan) {
         if (["a", "b", "c", "d"].includes(cleanQuery)) {
-            kuisSedangBerjalan = false; // Reset status kuis
+            kuisSedangBerjalan = false;
             if (cleanQuery === soalAktif.jawabanBenar) {
                 return "🎉 <strong>HEBAT! JAWABANMU BENAR!</strong> Kamu sudah memahami materi ini dengan baik. Ingin coba lagi? Ketik <strong>'kuis'</strong>!";
             } else {
@@ -81,16 +92,13 @@ function generateAIResponse(query) {
         }
     }
 
-    // 2. Jika siswa meminta kuis baru
     if (cleanQuery.includes("kuis") || cleanQuery.includes("soal") || cleanQuery.includes("tes")) {
         kuisSedangBerjalan = true;
-        // Ambil soal secara acak dari bank soal
         const acakIndex = Math.floor(Math.random() * bankSoal.length);
         soalAktif = bankSoal[acakIndex];
         return `${soalAktif.pertanyaan}<br>${soalAktif.pilihan}<br><br>💡 <em>Ketik huruf jawabannya saja (A/B/C/D) lalu kirim!</em>`;
     }
 
-    // 3. Pencocokan kata kunci tanya jawab biasa
     for (let item of aiDatabase) {
         for (let keyword of item.keywords) {
             if (cleanQuery.includes(keyword)) {
@@ -99,6 +107,5 @@ function generateAIResponse(query) {
         }
     }
 
-    // 4. Jawaban jika kata kunci tidak ditemukan
     return "Pertanyaan bagus! Mari kita fokus pada materi kita. Kamu bisa tanya tentang 'Kajian Kimia', 'Peranan Kimia', atau 'Kedudukan Kimia'. Atau ketik <strong>'kuis'</strong> untuk mulai latihan soal mandiri!";
 }
